@@ -50,6 +50,8 @@
   .tv td.del button{border:0;background:none;color:var(--muted);padding:6px 10px}
   .tv td.del button:hover{color:var(--danger)}
   .tv-actions{margin-top:8px}
+  .tv tr.empty-sec td{background:#fff8e6;color:#7a5b00;padding:6px 8px;font-size:12px;border-top:2px solid #f1d58a}
+  .tv tr.empty-sec button{margin-left:8px;padding:3px 9px;font-size:12px}
   .tv .c-drag{width:26px}
   .tv td.drag{text-align:center;padding:0 2px}
   .tv td.drag .handle{padding:4px 2px;font-size:14px}
@@ -527,7 +529,7 @@
   // place sections into bands of a 3-column grid
   function layout(){
     const secs = state.sections.map(s=>({...s, src:s, events:s.events.filter(e=>(e.name||'').trim()||(e.date||'').trim())}))
-      .filter(s=>s.events.length || (s.heading||'').trim());
+      .filter(s=>s.events.length);
     const bands=[]; let band=null;
     secs.forEach(s=>{
       const n=Math.max(1,s.events.length);
@@ -790,6 +792,18 @@
       tb.append(tr);
     });
     if(!rows.length) tb.append(el('tr',{}, el('td',{colSpan:TV_COLS.length+2,className:'tv-empty',textContent:'No events yet. Click + Add row, or paste rows from a spreadsheet.'})));
+    // empty sections: not on the poster, but shown here so they can be filled or removed
+    state.sections.forEach(sc=>{
+      if(sc.events.length) return;
+      const label=(sc.heading||'(no heading)')+' — '+(TYPES[sc.type]||'')+' · no events, not shown on the poster';
+      tb.append(el('tr',{className:'empty-sec'},
+        el('td',{}), el('td',{colSpan:TV_COLS.length},
+          el('span',{textContent:label}),
+          el('button',{textContent:'+ Add event here',on:{click:()=>{ sc.events.push({name:'',date:'',day:'',location:'',time:'',colour:'auto'}); changed(true); renderTable();
+            const idx=tvRows().findIndex(r=>r.ev===sc.events[sc.events.length-1]); tvEl.querySelectorAll('tbody tr')[idx]?.querySelector('td[data-k=name] input')?.focus(); }}}),
+          el('button',{textContent:'Remove section',on:{click:()=>{ state.sections.splice(state.sections.indexOf(sc),1); changed(true); renderTable(); note('Removed '+(sc.heading||'the empty section')+'.'); }}})),
+        el('td',{})));
+    });
     tvEl.append(tb);
     if(focusRow!=null && focusKey){
       const rws=tb.querySelectorAll('tr'); const tr=rws[Math.min(focusRow, rws.length-1)];
