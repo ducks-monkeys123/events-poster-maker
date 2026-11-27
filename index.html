@@ -589,17 +589,42 @@
       const one=[loc,time].filter(Boolean).join(' · ');
       det = ctx.measureText(one).width<=tw ? [one] : [loc,time].filter(Boolean).flatMap(t=>wrap(t,tw)).slice(0,2);
     }
+    // title: text in (brackets) is drawn smaller and in italics
+    const words=[]; { let inP=false;
+      String(ev.name||'').split(/\s+/).filter(Boolean).forEach(w=>{
+        const open=w.startsWith('('); if(open) inP=true;
+        words.push({t:w, p:inP});
+        if(w.endsWith(')')) inP=false;
+      }); }
+    const PSCALE=0.68;
+    const wFont=(wd,size)=> wd.p ? 'italic '+font(500,size*PSCALE) : font(700,size);
+    function wrapRich(size){
+      const out=[]; let line=[], lw=0;
+      ctx.font=font(700,size); const sp=ctx.measureText(' ').width;
+      words.forEach(wd=>{
+        ctx.font=wFont(wd,size); const ww=ctx.measureText(wd.t).width;
+        const add = line.length ? sp+ww : ww;
+        if(line.length && lw+add>tw){ out.push(line); line=[]; lw=0; }
+        wd.w=ww; line.push(wd); lw += line.length>1 ? sp+ww : ww;
+      });
+      if(line.length) out.push(line);
+      return out;
+    }
     let ts = 40, lines, tl, dl=30*s;
     for(;;){
-      ctx.font=font(700,ts*s); lines=wrap(ev.name||'',tw); tl=ts*1.12*s;
+      lines=wrapRich(ts*s); tl=ts*1.12*s;
       const total = lines.length*tl + (det.length? 8*s + det.length*dl : 0);
       if ((total<=innerH && lines.length<=3) || ts<=22) break;
       ts-=2;
     }
     const total = lines.length*tl + (det.length? 8*s + det.length*dl : 0);
     let cy = y + (h-total)/2;
-    ctx.fillStyle=col.text; ctx.font=font(700,ts*s);
-    lines.forEach(l=>{ cy+=tl; ctx.fillText(l,tx,cy-tl*0.2); });
+    ctx.fillStyle=col.text;
+    ctx.font=font(700,ts*s); const sp=ctx.measureText(' ').width;
+    lines.forEach(l=>{
+      cy+=tl; let lx=tx;
+      l.forEach((wd,i)=>{ ctx.font=wFont(wd,ts*s); if(i) lx+=sp; ctx.fillText(wd.t,lx,cy-tl*0.2); lx+=wd.w; });
+    });
     if (det.length){
       cy+=8*s; ctx.font=font(400,26*s);
       det.forEach(l=>{ cy+=dl; ctx.fillText(l,tx,cy-dl*0.22); });
