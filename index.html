@@ -119,7 +119,7 @@
 <div class="app">
   <aside class="editor">
     <h1>Events Poster Maker</h1>
-    <p class="sub">Add a section, pick its month and year, then add its events. The poster on the right updates as you type. Leave <b>Day</b> blank and it's worked out from the month and date. Drag <b>⋮⋮</b> to move an event or a whole section.<br>Card colours are automatic: <b>navy</b> for the current month, <b>blue</b> for upcoming months, <b>gold</b> for every-week events, <b>teal</b> for Thanksgiving and <b>red</b> for Blood Donation.</p>
+    <p class="sub">Add a section, pick its month and year, then add its events. The poster on the right updates as you type. Leave <b>Day</b> blank and it's worked out from the month and date. Drag <b>⋮⋮</b> to move an event or a whole section.<br>Card colours are automatic: <b>navy</b> for the current month, <b>blue</b> for upcoming months, <b>gold</b> for every-week events, <b>teal</b> for Thanksgiving, <b>red</b> for Blood Donation and <b>purple</b> for SPBB.</p>
 
     <div class="saved">
       <div class="saved-title">Saved posters</div>
@@ -194,7 +194,8 @@
     blue:{label:'Blue (upcoming month)', fill:'#2E5FAE', text:'#fff', band:C.red},
     teal:{label:'Teal (Thanksgiving)', fill:C.teal, text:'#fff', band:C.red},
     red:{label:'Red (Blood Donation)', fill:C.blood, text:'#fff', band:C.navy},
-    gold:{label:'Gold (weekly)', fill:C.gold, text:C.navy, band:C.navy}
+    gold:{label:'Gold (weekly)', fill:C.gold, text:C.navy, band:C.navy},
+    purple:{label:'Purple (SPBB)', fill:'#3B2667', text:'#fff', band:C.navy}
   };
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
@@ -277,7 +278,7 @@
     return DAYS[dt.getDay()];
   }
   // ---------- Colour rules ----------
-  // weekly -> gold, Thanksgiving -> teal, Blood Donation -> red,
+  // weekly -> gold, Thanksgiving -> teal, Blood Donation -> red, SPBB -> purple,
   // otherwise the first month on the poster -> navy, later months -> blue
   function isWeekly(sec, ev){ return sec.type==='weekly' || /^every$/i.test((ev&&ev.day||'').trim()); }
   function isMonth(sec){ return /[a-z]+\s+\d{4}/i.test(sec.heading||'') && MONTHS.indexOf(String(sec.heading).trim().toLowerCase().split(/\s+/)[0])>=0; }
@@ -286,6 +287,7 @@
     if (isWeekly(sec, ev)) return 'gold';
     if (/thanksgiving/i.test(ev.name||'')) return 'teal';
     if (/blood\s*donation/i.test(ev.name||'')) return 'red';
+    if (/\bspbb\b/i.test(ev.name||'')) return 'purple';
     return sec.type==='upcoming' ? 'blue' : 'navy';
   }
   function colourFor(sec, ev){ return (!ev.colour || ev.colour==='auto') ? autoColour(sec, ev) : ev.colour; }
